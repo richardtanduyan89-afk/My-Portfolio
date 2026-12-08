@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Richard Tanduyan — 3rd-year BSIT student and student vibe coder." />
+  <title>Richard Tanduyan</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Dancing+Script:wght@500;600&family=Geist+Mono:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="is-locked">
+  <!-- =====================================================================
+       1. CINEMATIC ENTRANCE LOADER
+       ===================================================================== -->
+  <div class="entrance-loader" id="entrance-loader" role="dialog" aria-label="Enter portfolio">
+    <div class="entrance-top">
+      <span></span>
+      <span class="entrance-meta" id="loader-percent">00%</span>
+    </div>
+
+    <div class="entrance-center">
+      <div class="monogram-wrap">
+        <span class="monogram">RT</span><span class="monogram-dot" aria-hidden="true"></span>
+      </div>
+      <p class="signature">Richard Tanduyan</p>
+
+      <div class="entrance-actions">
+        <button type="button" class="pill-btn pill-btn--crimson" id="enter-studio-btn">
+          <span>enter</span>
+          <span aria-hidden="true">&rarr;</span>
+        </button>
+        <button type="button" class="pill-btn pill-btn--outline" id="enter-simple-btn">
+          simple mode
+        </button>
+      </div>
+    </div>
+
+    <div class="entrance-bottom"></div>
+  </div>
+
+  <!-- Top Scroll Progress Line -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Custom Magnetic Cursor (Desktop) -->
+  <div class="custom-cursor" id="custom-cursor" aria-hidden="true">
+    <span class="cursor-label" id="cursor-label"></span>
+  </div>
+
+  <!-- =====================================================================
+       NAVIGATION
+       ===================================================================== -->
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a href="#hero" class="brand" aria-label="Home">
+        <span class="brand-mark">RT<span class="crimson">.</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#websites" class="nav-link">Work</a>
+        <a href="#story" class="nav-link">Story</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#portal" class="nav-link">Contact</a>
+      </nav>
+
+      <div class="header-controls">
+        <button type="button" class="control-pill" id="simple-mode-toggle" aria-pressed="false">
+          Simple
+        </button>
+        <a href="#portal" class="control-pill control-pill--crimson">
+          Contact
+        </a>
+        <button
+          type="button"
+          class="menu-toggle"
+          id="menu-toggle"
+          aria-label="Open menu"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+        >
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-menu" id="mobile-menu" hidden aria-label="Mobile">
+      <a href="#hero" class="mobile-link">Home</a>
+      <a href="#websites" class="mobile-link">Work</a>
+      <a href="#story" class="mobile-link">Story</a>
+      <a href="#about" class="mobile-link">About</a>
+      <a href="#portal" class="mobile-link">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- =====================================================================
+         2. HERO WITH MULTI-LAYER PARALLAX COLLAGE + MARQUEE
+         ===================================================================== -->
+    <section class="hero" id="hero">
+      <div class="hero-stage">
+        <div class="hero-copy parallax-layer" data-parallax-mouse="8" data-parallax-scroll="-0.04">
+          <h1 class="hero-title">
+            Hi, I’m Richard.<br />
+            3rd-year BSIT<br />
+            <span class="crimson">student vibe coder.</span>
+          </h1>
+
+          <div class="hero-buttons">
+            <a href="#websites" class="pill-btn pill-btn--crimson">
+              <span>See my work</span>
+              <span aria-hidden="true">&darr;</span>
+            </a>
+            <a href="#portal" class="pill-btn pill-btn--outline">
+              <span>Contact me</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+
+          <p class="signature hero-signature">Richard Tanduyan</p>
+        </div>
+
+        <!-- 3-Layer Depth Photo Collage -->
+        <div class="hero-collage" aria-label="Featured photos">
+          <figure
+            class="collage-card collage-card--back parallax-layer"
+            data-parallax-mouse="-14"
+            data-parallax-scroll="0.06"
+          >
+            <img src="assets/extra-01-sky.jpg" alt="Outdoor portrait against the sky" />
+          </figure>
+
+          <figure
+            class="collage-card collage-card--mid parallax-layer"
+            data-parallax-mouse="20"
+            data-parallax-scroll="-0.08"
+          >
+            <img src="assets/hero-portrait.jpg" alt="Formal portrait in white suit" />
+          </figure>
+
+          <figure
+            class="collage-card collage-card--front parallax-layer"
+            data-parallax-mouse="-30"
+            data-parallax-scroll="0.14"
+          >
+            <img src="assets/extra-03-lights.jpg" alt="Close-up portrait under warm lights" />
+          </figure>
+        </div>
+      </div>
+
+      <!-- Crimson Marquee Strip -->
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>RICHARD TANDUYAN</span>
+          <span class="marquee-dot">&diams;</span>
+          <span>3RD YEAR BSIT</span>
+          <span class="marquee-dot">&diams;</span>
+          <span>STUDENT VIBE CODER</span>
+          <span class="marquee-dot">&diams;</span>
+          <span>PHILIPPINES</span>
+          <span class="marquee-dot">&diams;</span>
+          <span>RICHARD TANDUYAN</span>
+          <span class="marquee-dot">&diams;</span>
+          <span>3RD YEAR BSIT</span>
+          <span class="marquee-dot">&diams;</span>
+          <span>STUDENT VIBE CODER</span>
+          <span class="marquee-dot">&diams;</span>
+          <span>PHILIPPINES</span>
+          <span class="marquee-dot">&diams;</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         3. WEBSITES I'VE BUILT (BANNER-PILL SHOWCASE WITH PEEKING PROPS)
+         ===================================================================== -->
+    <section class="websites-section" id="websites" aria-label="Websites I built">
+      <div class="container">
+        <div class="websites-header">
+          <h2 class="websites-title">
+            Sites I’ve <span class="crimson">built.</span>
+          </h2>
+          <a href="#portal" class="websites-all-link">
+            got an idea? <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+
+        <div class="site-pills-grid">
+          <!-- Project 1: Digos City Slaughter System -->
+          <div class="site-pill-wrap">
+            <span class="peek-tag peek-tag--digos" aria-hidden="true">LTO &middot; AA</span>
+            <span class="peek-status peek-status--digos" aria-hidden="true">
+              <i class="peek-dot"></i> Digos City &middot; live
+            </span>
+
+            <a
+              href="https://digos-city-slaughter-system-jirchkjof-giphy1.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="site-pill site-pill--digos"
+              data-cursor="visit ↗"
+            >
+              <img src="assets/project-01-digos.jpg" alt="" class="site-pill-bg" loading="lazy" aria-hidden="true" />
+              <div class="site-pill-content">
+                <div class="site-pill-left">
+                  <span class="site-pill-icon site-pill-icon--digos" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                      <polyline points="9 12 11 14 15 10"></polyline>
+                    </svg>
+                  </span>
+                  <span class="site-pill-name">Digos Slaughter</span>
+                </div>
+                <span class="site-pill-cta site-pill-cta--light">OPEN &rarr;</span>
+              </div>
+            </a>
+          </div>
+
+          <!-- Project 2: Buhay Boarder -->
+          <div class="site-pill-wrap">
+            <span class="peek-tag peek-tag--boarder" aria-hidden="true">room 39</span>
+            <span class="peek-status peek-status--boarder" aria-hidden="true">
+              <i class="peek-dot"></i> boarding house
+            </span>
+
+            <a
+              href="https://junakin-s-borders-system.onrender.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="site-pill site-pill--boarder"
+              data-cursor="visit ↗"
+            >
+              <img src="assets/project-02-boarder.jpg" alt="" class="site-pill-bg" loading="lazy" aria-hidden="true" />
+              <div class="site-pill-content">
+                <div class="site-pill-left">
+                  <span class="site-pill-icon site-pill-icon--boarder" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                      <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                  </span>
+                  <span class="site-pill-name">Buhay Boarder</span>
+                </div>
+                <span class="site-pill-cta site-pill-cta--crimson">VISIT &rarr;</span>
+              </div>
+            </a>
+          </div>
+
+          <!-- Project 3: Coming Soon -->
+          <div class="site-pill-wrap">
+            <span class="peek-tag peek-tag--soon" aria-hidden="true">cooking...</span>
+            <div class="peek-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <span class="peek-status peek-status--soon" aria-hidden="true">
+              <i class="peek-dot peek-dot--pulse"></i> next build
+            </span>
+
+            <a href="#portal" class="site-pill site-pill--soon" data-cursor="talk →">
+              <div class="site-pill-content">
+                <div class="site-pill-left">
+                  <span class="site-pill-icon site-pill-icon--soon" aria-hidden="true">03</span>
+                  <span class="site-pill-name">Coming Soon</span>
+                </div>
+                <span class="site-pill-cta site-pill-cta--dark">LET’S TALK &rarr;</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. PINNED STORY SCENE + INTERACTIVE CRIMSON RIBBON
+         ===================================================================== -->
+    <section class="story-section" id="story" aria-label="Pinned Story">
+      <div class="story-track" id="story-track">
+        <div class="story-sticky">
+          <div class="story-backdrop-text" aria-hidden="true">
+            a few moments<br />from my life.
+          </div>
+
+          <svg
+            class="story-ribbon-svg"
+            viewBox="0 0 1440 540"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              class="story-ribbon-bg"
+              d="M -40 320 C 180 480, 380 120, 640 310 C 880 490, 1080 150, 1480 280"
+            />
+            <path
+              class="story-ribbon-progress"
+              id="story-ribbon-progress"
+              d="M -40 320 C 180 480, 380 120, 640 310 C 880 490, 1080 150, 1480 280"
+            />
+          </svg>
+
+          <div class="story-cards-viewport">
+            <div class="story-cards-rail" id="story-cards-rail">
+              <article class="story-card is-active" data-story-index="0">
+                <div class="story-card-photo">
+                  <img src="assets/story-01-waterfall.jpg" alt="By the waterfall" loading="lazy" />
+                </div>
+                <div class="story-card-caption">
+                  <h3>Outdoors.</h3>
+                </div>
+              </article>
+
+              <article class="story-card" data-story-index="1">
+                <div class="story-card-photo">
+                  <img src="assets/story-02-uniform.jpg" alt="In uniform" loading="lazy" />
+                </div>
+                <div class="story-card-caption">
+                  <h3>Discipline.</h3>
+                </div>
+              </article>
+
+              <article class="story-card" data-story-index="2">
+                <div class="story-card-photo">
+                  <img src="assets/story-03-mclaren.jpg" alt="Next to a blue McLaren" loading="lazy" />
+                </div>
+                <div class="story-card-caption">
+                  <h3>Goals.</h3>
+                </div>
+              </article>
+
+              <article class="story-card" data-story-index="3">
+                <div class="story-card-photo">
+                  <img src="assets/story-04-group.jpg" alt="With friends" loading="lazy" />
+                </div>
+                <div class="story-card-caption">
+                  <h3>Friends.</h3>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div class="story-footer-bar">
+            <div class="story-dots" role="tablist" aria-label="Jump to chapter">
+              <button type="button" class="story-dot is-active" data-story-jump="0" aria-label="Chapter 1"></button>
+              <button type="button" class="story-dot" data-story-jump="1" aria-label="Chapter 2"></button>
+              <button type="button" class="story-dot" data-story-jump="2" aria-label="Chapter 3"></button>
+              <button type="button" class="story-dot" data-story-jump="3" aria-label="Chapter 4"></button>
+            </div>
+
+            <div class="story-progress-readout">
+              <span id="story-current">01</span>
+              <span class="story-line-meter"><span id="story-meter-fill"></span></span>
+              <span>04</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         5. ABOUT SECTION + INTERACTIVE PHYSICS ID BADGE + TOOLS
+         ===================================================================== -->
+    <section class="about-section" id="about">
+      <div class="container about-layout">
+        <div class="badge-stage" id="badge-stage" aria-label="Interactive swinging ID badge">
+          <div class="lanyard-anchor" aria-hidden="true"></div>
+          <svg class="lanyard-svg" viewBox="0 0 360 440" aria-hidden="true">
+            <path id="lanyard-strap" d="M 180 0 Q 180 90 180 165" />
+          </svg>
+
+          <div class="id-badge" id="id-badge" data-cursor="drag" title="Drag me to swing!">
+            <div class="id-clip" aria-hidden="true"></div>
+            <div class="id-photo-wrap">
+              <img src="assets/hero-portrait.jpg" alt="ID Badge Portrait" draggable="false" />
+            </div>
+            <div class="id-info">
+              <div class="id-info-top">
+                <span class="id-name">Richard Tanduyan</span>
+                <span class="id-mark">RT<span class="crimson">.</span></span>
+              </div>
+              <span class="id-role">BSIT &mdash; 3RD YEAR</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-copy">
+          <h2 class="about-headline">
+            I learn by<br />
+            <span class="crimson">building real<br />things.</span>
+          </h2>
+
+          <div class="about-paragraphs">
+            <p>
+              I’m <strong>Richard Tanduyan</strong>, a 3rd-year BSIT student and student vibe coder
+              from the Philippines. I turn everyday problems, school ideas, and late-night concepts
+              into real websites people can actually use.
+            </p>
+            <p>
+              I don’t overthink things—I start building, test what feels right, fix what breaks,
+              and keep going until it looks clean and works smoothly.
+            </p>
+          </div>
+
+          <div class="tools-block" aria-label="Tools I use">
+            <div class="tools-group">
+              <span class="tools-cat">Code</span>
+              <div class="tools-chips">
+                <button type="button" class="tool-chip">HTML</button>
+                <button type="button" class="tool-chip">CSS</button>
+                <button type="button" class="tool-chip">JavaScript</button>
+                <button type="button" class="tool-chip">Git &amp; GitHub</button>
+                <button type="button" class="tool-chip">Vercel</button>
+                <button type="button" class="tool-chip">Render</button>
+              </div>
+            </div>
+
+            <div class="tools-group">
+              <span class="tools-cat">Design &amp; AI</span>
+              <div class="tools-chips">
+                <button type="button" class="tool-chip">Figma</button>
+                <button type="button" class="tool-chip">Canva</button>
+                <button type="button" class="tool-chip tool-chip--crimson">ChatGPT</button>
+                <button type="button" class="tool-chip tool-chip--crimson">Claude</button>
+                <button type="button" class="tool-chip tool-chip--crimson">Gemini</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         6. 3D INTERACTIVE RED DOOR PORTAL
+         ===================================================================== -->
+    <section class="portal-section" id="portal" aria-label="Contact portal">
+      <div class="portal-stage" id="portal-stage">
+        <div class="portal-outside">
+          <div class="portal-copy">
+            <h2 class="portal-title">
+              Want to say hi<br />
+              or work together?<br />
+              <span class="crimson-bright">Open the door.</span>
+            </h2>
+
+            <div class="portal-actions">
+              <button type="button" class="pill-btn pill-btn--crimson-bright" id="open-door-btn">
+                <span>Open the Door</span>
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+              <button
+                type="button"
+                class="portal-text-link"
+                data-copy-email="hello@yourdomain.com"
+              >
+                or copy my email &nearr;
+              </button>
+            </div>
+          </div>
+
+          <div class="door-scene">
+            <div class="door-frame">
+              <div class="door-void" aria-hidden="true"></div>
+              <button
+                type="button"
+                class="red-door"
+                id="red-door"
+                aria-label="Open the red door"
+                aria-expanded="false"
+              >
+                <span class="door-panel door-panel--top" aria-hidden="true"></span>
+                <span class="door-panel door-panel--bottom" aria-hidden="true"></span>
+                <span class="door-knob" aria-hidden="true"></span>
+                <span class="door-tooltip">Open</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="portal-inside" id="portal-inside" aria-hidden="true">
+          <div class="portal-inside-grid">
+            <div class="portal-inside-visual">
+              <img src="assets/hero-portrait.jpg" alt="Portrait inside the red studio" />
+            </div>
+
+            <div class="portal-inside-copy">
+              <button type="button" class="close-door-btn" id="close-door-btn">
+                &larr; close the door
+              </button>
+
+              <h2 class="portal-inside-title">
+                Let’s talk<br />
+                about your<br />
+                <span class="crimson-bright">next project.</span>
+              </h2>
+
+              <div class="portal-inside-actions">
+                <a href="mailto:hello@yourdomain.com" class="pill-btn pill-btn--white">
+                  <span>Send an email</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
+                <button
+                  type="button"
+                  class="pill-btn pill-btn--ghost-light"
+                  data-copy-email="hello@yourdomain.com"
+                >
+                  copy email
+                </button>
+              </div>
+
+              <p class="signature signature--light">Richard Tanduyan</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <div class="footer-left">
+            <span>&copy; <span id="current-year"></span> Richard Tanduyan</span>
+            <span class="footer-sep" aria-hidden="true">&middot;</span>
+            <span id="ph-time" class="footer-time">PH --:--</span>
+          </div>
+          <div class="footer-links">
+            <button type="button" id="replay-loader">Replay Intro</button>
+            <a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://linkedin.com/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href="mailto:hello@yourdomain.com">Email</a>
+          </div>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Floating Lo-Fi Vibe Sound Pill -->
+  <button
+    type="button"
+    class="vibe-player"
+    id="vibe-player"
+    aria-pressed="false"
+    aria-label="Toggle chill lofi background vibe"
+  >
+    <span class="vibe-bars" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </span>
+    <span class="vibe-label">vibe</span>
+    <span class="vibe-icon" id="vibe-icon" aria-hidden="true">&#9654;</span>
+  </button>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
