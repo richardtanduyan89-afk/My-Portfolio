@@ -196,17 +196,16 @@ function initParallax() {
   }
 }
 
-/* 3. Pinned Story Scene + Interactive Crimson Ribbon */
+/* 3. Pinned Story Scene — Scroll-to-Maximize Center Photo + Crimson Ribbon */
 function initPinnedStoryRibbon() {
   const track = document.getElementById("story-track");
-  const rail = document.getElementById("story-cards-rail");
   const ribbonPath = document.getElementById("story-ribbon-progress");
   const currentEl = document.getElementById("story-current");
   const meterFill = document.getElementById("story-meter-fill");
-  const cards = Array.from(document.querySelectorAll(".story-card"));
+  const cards = Array.from(document.querySelectorAll(".story-focus-card"));
   const dots = Array.from(document.querySelectorAll(".story-dot"));
 
-  if (!track || !rail || !cards.length) return;
+  if (!track || !cards.length) return;
 
   let ribbonLength = 0;
   if (ribbonPath && typeof ribbonPath.getTotalLength === "function") {
@@ -215,17 +214,14 @@ function initPinnedStoryRibbon() {
     ribbonPath.style.strokeDashoffset = `${ribbonLength}`;
   }
 
-  // Cache layout metrics to avoid forced reflows on every scroll tick
   let trackTop = 0;
   let scrollable = 1;
-  let maxShift = 0;
   let lastActiveIndex = -1;
   let scheduled = false;
 
   const measure = () => {
     trackTop = track.getBoundingClientRect().top + window.scrollY;
     scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
-    maxShift = Math.max(0, rail.scrollWidth - window.innerWidth * 0.78);
   };
 
   const render = () => {
@@ -238,9 +234,53 @@ function initPinnedStoryRibbon() {
       ribbonPath.style.strokeDashoffset = `${(ribbonLength * (1 - progress)).toFixed(1)}`;
     }
 
-    rail.style.transform = `translate3d(${-(maxShift * progress).toFixed(1)}px, 0, 0)`;
+    const total = cards.length;
+    const segment = 1 / total;
 
-    const activeIndex = Math.min(cards.length - 1, Math.floor(progress * cards.length));
+    // Smoothly maximize each photo in the center, then crossfade to the next
+    cards.forEach((card, i) => {
+      const start = i * segment;
+      const local = (progress - start) / segment; // 0..1 while this card is active
+
+      let opacity = 0;
+      let scale = 0.72;
+      let yOffset = 18;
+
+      if (local >= -0.18 && local <= 1.18) {
+        if (local < 0) {
+          // Gently approaching before its turn
+          const t = (local + 0.18) / 0.18;
+          opacity = t * 0.35;
+          scale = 0.72 + t * 0.08;
+          yOffset = 18 * (1 - t);
+        } else if (local <= 0.78) {
+          // Slowly maximizing in the middle of the screen!
+          const t = local / 0.78;
+          const eased = 1 - Math.pow(1 - t, 2.2);
+          opacity = Math.min(1, 0.35 + t * 2.4);
+          scale = 0.8 + eased * 0.28; // grows smoothly from 0.80 -> 1.08
+          yOffset = 0;
+        } else {
+          // Smoothly exits as next photo takes over (last photo stays visible at end)
+          const t = Math.min(1, (local - 0.78) / 0.22);
+          if (i === total - 1) {
+            opacity = 1;
+            scale = 1.08;
+            yOffset = 0;
+          } else {
+            opacity = 1 - t;
+            scale = 1.08 + t * 0.07;
+            yOffset = -12 * t;
+          }
+        }
+      }
+
+      card.style.opacity = opacity.toFixed(3);
+      card.style.transform = `translate3d(0, ${yOffset.toFixed(1)}px, 0) scale3d(${scale.toFixed(3)}, ${scale.toFixed(3)}, 1)`;
+      card.style.zIndex = opacity > 0.4 ? "3" : "1";
+    });
+
+    const activeIndex = Math.min(total - 1, Math.floor(progress * total));
     if (activeIndex !== lastActiveIndex) {
       lastActiveIndex = activeIndex;
       cards.forEach((card, idx) => card.classList.toggle("is-active", idx === activeIndex));
@@ -262,7 +302,8 @@ function initPinnedStoryRibbon() {
     dot.addEventListener("click", () => {
       const idx = parseInt(dot.dataset.storyJump || "0", 10);
       measure();
-      const targetProgress = (idx + 0.15) / cards.length;
+      // Jump cleanly to the maximized peak of that photo
+      const targetProgress = (idx + 0.55) / cards.length;
       window.scrollTo({
         top: trackTop + scrollable * targetProgress,
         behavior: "smooth",
