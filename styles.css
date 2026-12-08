@@ -685,9 +685,8 @@ body.simple-mode .custom-cursor {
 }
 
 .project-card:hover {
-  transform: translateY(-5px);
   border-color: rgba(159, 18, 31, 0.45);
-  box-shadow: 0 26px 50px -24px rgba(17, 17, 17, 0.28);
+  box-shadow: 0 22px 44px -24px rgba(17, 17, 17, 0.26);
 }
 
 .project-media {
@@ -702,11 +701,12 @@ body.simple-mode .custom-cursor {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.55s var(--ease);
+  will-change: transform;
+  transition: transform 0.35s var(--ease);
 }
 
 .project-card:hover .project-media img {
-  transform: scale(1.03);
+  transform: scale(1.09);
 }
 
 .project-body {
