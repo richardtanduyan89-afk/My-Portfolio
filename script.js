@@ -325,74 +325,122 @@ function initPinnedStoryRibbon() {
   render();
 }
 
-/* 4. Interactive Physics Lanyard ID Badge */
+/* 4. Interactive Verlet Rope Lanyard + 3D Flippable ID Badge */
 function initPhysicsIdBadge() {
   const stage = document.getElementById("badge-stage");
   const badge = document.getElementById("id-badge");
   const strap = document.getElementById("lanyard-strap");
+  const strapShadow = document.getElementById("lanyard-strap-shadow");
+  const stitch = document.getElementById("lanyard-stitch");
   if (!stage || !badge || !strap) return;
 
-  let x = 0;
-  let y = 0;
-  let vx = 0;
-  let vy = 0;
-  let angle = -4;
+  // Multi-node Verlet rope from anchor (190, 0) to clasp (190, 156)
+  const anchorX = 190;
+  const anchorY = 0;
+  const restLen = 156;
+  const segments = 7;
+  const segLen = restLen / segments;
+
+  const nodes = Array.from({ length: segments + 1 }, (_, i) => ({
+    x: anchorX,
+    y: anchorY + i * segLen,
+    ox: anchorX,
+    oy: anchorY + i * segLen,
+  }));
+
+  let angle = 0;
   let vAngle = 0;
-
   let dragging = false;
-  let dragStartX = 0;
-  let dragStartY = 0;
-  let startBadgeX = 0;
-  let startBadgeY = 0;
-  let lastPointerX = 0;
-  let lastPointerY = 0;
-
+  let moved = false;
+  let downX = 0;
+  let downY = 0;
+  let dragOffsetX = 0;
+  let dragOffsetY = 0;
   let rafId = null;
 
+  const buildSmoothPath = (pts) => {
+    let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i].x + pts[i + 1].x) * 0.5;
+      const my = (pts[i].y + pts[i + 1].y) * 0.5;
+      d += ` Q ${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
+    }
+    const last = pts[pts.length - 1];
+    d += ` L ${last.x.toFixed(1)} ${last.y.toFixed(1)}`;
+    return d;
+  };
+
   const render = () => {
-    let settled = false;
+    const endNode = nodes[segments];
+    let totalMotion = 0;
 
-    if (!dragging) {
-      vx = (vx - 0.1 * x) * 0.87;
-      vy = (vy - 0.1 * y) * 0.87;
-      x += vx;
-      y += vy;
-
-      const targetAngle = -x * 0.14 - vx * 0.75;
-      vAngle = (vAngle + (targetAngle - angle) * 0.14) * 0.85;
-      angle += vAngle;
-
-      if (
-        Math.abs(x) < 0.08 &&
-        Math.abs(y) < 0.08 &&
-        Math.abs(vx) < 0.05 &&
-        Math.abs(vy) < 0.05 &&
-        Math.abs(angle) < 0.08 &&
-        Math.abs(vAngle) < 0.05
-      ) {
-        x = 0;
-        y = 0;
-        vx = 0;
-        vy = 0;
-        angle = 0;
-        vAngle = 0;
-        settled = true;
-      }
-    } else {
-      const targetAngle = Math.max(-32, Math.min(32, -x * 0.16));
-      angle += (targetAngle - angle) * 0.32;
+    // 1. Verlet integration (gravity + damping)
+    for (let i = 1; i <= segments; i++) {
+      if (dragging && i === segments) continue;
+      const p = nodes[i];
+      const vx = (p.x - p.ox) * 0.965;
+      const vy = (p.y - p.oy) * 0.965;
+      p.ox = p.x;
+      p.oy = p.y;
+      // Extra mass at the end node (the ID card)
+      const gravity = i === segments ? 1.45 : 0.65;
+      p.x += vx;
+      p.y += vy + gravity;
+      totalMotion += Math.abs(vx) + Math.abs(vy);
     }
 
-    badge.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), ${y.toFixed(1)}px, 0) rotate(${angle.toFixed(2)}deg)`;
+    // 2. Constraint relaxation (keeps rope taut & realistic)
+    for (let iter = 0; iter < 6; iter++) {
+      nodes[0].x = anchorX;
+      nodes[0].y = anchorY;
 
-    const clipX = 180 + x;
-    const clipY = 152 + y;
-    const ctrlX = 180 + x * 0.45;
-    const ctrlY = Math.max(40, clipY * 0.55);
-    strap.setAttribute(
-      "d",
-      `M 180 0 Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${clipX.toFixed(1)} ${clipY.toFixed(1)}`
-    );
+      for (let i = 0; i < segments; i++) {
+        const a = nodes[i];
+        const b = nodes[i + 1];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy) || 0.0001;
+        const diff = (dist - segLen) / dist;
+
+        if (i === 0) {
+          b.x -= dx * diff;
+          b.y -= dy * diff;
+        } else if (dragging && i + 1 === segments) {
+          a.x += dx * diff;
+          a.y += dy * diff;
+        } else {
+          a.x += dx * diff * 0.5;
+          a.y += dy * diff * 0.5;
+          b.x -= dx * diff * 0.5;
+          b.y -= dy * diff * 0.5;
+        }
+      }
+    }
+
+    // 3. Card swing angle coupled to the final rope segment + horizontal velocity
+    const prevNode = nodes[segments - 1];
+    const ropeAngle = Math.atan2(endNode.x - prevNode.x, Math.max(12, endNode.y - prevNode.y)) * (180 / Math.PI);
+    const endVx = endNode.x - endNode.ox;
+    const targetAngle = Math.max(-36, Math.min(36, -ropeAngle * 0.85 - endVx * 0.55));
+    vAngle = (vAngle + (targetAngle - angle) * 0.16) * 0.84;
+    angle += vAngle;
+
+    const dxCard = endNode.x - anchorX;
+    const dyCard = endNode.y - restLen;
+    badge.style.transform = `translate3d(calc(-50% + ${dxCard.toFixed(1)}px), ${dyCard.toFixed(1)}px, 0) rotate(${angle.toFixed(2)}deg)`;
+
+    const pathD = buildSmoothPath(nodes);
+    strap.setAttribute("d", pathD);
+    if (strapShadow) strapShadow.setAttribute("d", pathD);
+    if (stitch) stitch.setAttribute("d", pathD);
+
+    const settled =
+      !dragging &&
+      totalMotion < 0.12 &&
+      Math.abs(dxCard) < 0.35 &&
+      Math.abs(dyCard) < 0.35 &&
+      Math.abs(angle) < 0.2 &&
+      Math.abs(vAngle) < 0.08;
 
     if (settled) {
       rafId = null;
@@ -405,44 +453,87 @@ function initPhysicsIdBadge() {
     if (!rafId) rafId = requestAnimationFrame(render);
   };
 
+  const toggleFlip = () => {
+    const flipped = badge.classList.toggle("is-flipped");
+    badge.setAttribute("aria-pressed", String(flipped));
+    // Give a tiny tactile nudge when flipping
+    nodes[segments].ox -= flipped ? 4 : -4;
+    wake();
+  };
+
   badge.addEventListener("pointerdown", (e) => {
+    // Allow clicking the Copy Email button on the back face without flipping/dragging
+    if (e.target.closest("[data-copy-email]")) return;
+
     dragging = true;
+    moved = false;
     badge.setPointerCapture(e.pointerId);
-    dragStartX = e.clientX;
-    dragStartY = e.clientY;
-    startBadgeX = x;
-    startBadgeY = y;
-    lastPointerX = e.clientX;
-    lastPointerY = e.clientY;
-    vx = 0;
-    vy = 0;
+    downX = e.clientX;
+    downY = e.clientY;
+    const rect = stage.getBoundingClientRect();
+    const stageLeft = rect.left + (rect.width - 380) / 2;
+    dragOffsetX = nodes[segments].x - (e.clientX - stageLeft);
+    dragOffsetY = nodes[segments].y - (e.clientY - rect.top);
     wake();
   });
 
   badge.addEventListener("pointermove", (e) => {
     if (!dragging) return;
-    x = Math.max(-130, Math.min(130, startBadgeX + (e.clientX - dragStartX)));
-    y = Math.max(-60, Math.min(120, startBadgeY + (e.clientY - dragStartY)));
-    vx = (e.clientX - lastPointerX) * 0.45;
-    vy = (e.clientY - lastPointerY) * 0.45;
-    lastPointerX = e.clientX;
-    lastPointerY = e.clientY;
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) {
+      moved = true;
+    }
+
+    const rect = stage.getBoundingClientRect();
+    const stageLeft = rect.left + (rect.width - 380) / 2;
+    const targetX = e.clientX - stageLeft + dragOffsetX;
+    const targetY = e.clientY - rect.top + dragOffsetY;
+
+    // Softly tether max pull distance around anchor
+    const dx = targetX - anchorX;
+    const dy = targetY - anchorY;
+    const dist = Math.hypot(dx, dy) || 1;
+    const maxDist = restLen * 1.38;
+    const clampedX = dist > maxDist ? anchorX + (dx / dist) * maxDist : targetX;
+    const clampedY = Math.max(40, dist > maxDist ? anchorY + (dy / dist) * maxDist : targetY);
+
+    const endNode = nodes[segments];
+    endNode.ox = endNode.x + (endNode.x - clampedX) * 0.25;
+    endNode.oy = endNode.y + (endNode.y - clampedY) * 0.25;
+    endNode.x = clampedX;
+    endNode.y = clampedY;
     wake();
   });
 
-  const endDrag = () => {
+  const endDrag = (e) => {
+    if (!dragging) return;
     dragging = false;
+    if (!moved && !e.target.closest("[data-copy-email]")) {
+      toggleFlip();
+    }
     wake();
   };
-  badge.addEventListener("pointerup", endDrag);
-  badge.addEventListener("pointercancel", endDrag);
 
+  badge.addEventListener("pointerup", endDrag);
+  badge.addEventListener("pointercancel", () => {
+    dragging = false;
+    wake();
+  });
+
+  // Keyboard flip support
+  badge.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleFlip();
+    }
+  });
+
+  // Gentle initial swing when scrolled into view
   if ("IntersectionObserver" in window) {
     const obs = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            vx = 10;
+            nodes[segments].ox -= 14;
             wake();
             obs.unobserve(entry.target);
           }

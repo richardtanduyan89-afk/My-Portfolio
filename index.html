@@ -391,23 +391,99 @@
          ===================================================================== -->
     <section class="about-section" id="about">
       <div class="container about-layout">
-        <div class="badge-stage" id="badge-stage" aria-label="Interactive swinging ID badge">
+        <div class="badge-stage" id="badge-stage" aria-label="Interactive physics lanyard ID card">
           <div class="lanyard-anchor" aria-hidden="true"></div>
-          <svg class="lanyard-svg" viewBox="0 0 360 440" aria-hidden="true">
-            <path id="lanyard-strap" d="M 180 0 Q 180 90 180 165" />
+          <svg class="lanyard-svg" viewBox="0 0 380 460" aria-hidden="true">
+            <path id="lanyard-strap-shadow" d="M 190 0 L 190 150" />
+            <path id="lanyard-strap" d="M 190 0 L 190 150" />
+            <path id="lanyard-stitch" d="M 190 0 L 190 150" />
           </svg>
 
-          <div class="id-badge" id="id-badge" data-cursor="drag" title="Drag me to swing!">
-            <div class="id-clip" aria-hidden="true"></div>
-            <div class="id-photo-wrap">
-              <img src="assets/hero-portrait.jpg" alt="ID Badge Portrait" draggable="false" />
+          <div
+            class="id-badge"
+            id="id-badge"
+            data-cursor="drag / click"
+            role="button"
+            tabindex="0"
+            aria-pressed="false"
+            aria-label="Richard Tanduyan ID card — drag to swing or click to flip"
+          >
+            <!-- Metal swivel clasp + punched lanyard slot -->
+            <div class="id-clasp" aria-hidden="true">
+              <span class="id-clasp-ring"></span>
+              <span class="id-clasp-hook"></span>
             </div>
-            <div class="id-info">
-              <div class="id-info-top">
-                <span class="id-name">Richard Tanduyan</span>
-                <span class="id-mark">RT<span class="crimson">.</span></span>
+
+            <!-- 3D Flippable Card Body -->
+            <div class="id-card-inner" id="id-card-inner">
+              <!-- FRONT FACE -->
+              <div class="id-face id-face--front">
+                <div class="id-slot" aria-hidden="true"></div>
+                <div class="id-sheen" id="id-sheen" aria-hidden="true"></div>
+
+                <div class="id-header-row">
+                  <span class="id-pass-type">PASS // 01</span>
+                  <span class="id-mark">RT<span class="crimson">.</span></span>
+                </div>
+
+                <div class="id-photo-wrap">
+                  <img src="assets/hero-portrait.jpg" alt="Richard Tanduyan" draggable="false" />
+                </div>
+
+                <div class="id-info">
+                  <span class="id-name">Richard Tanduyan</span>
+                  <span class="id-role">WEB DEVELOPER &middot; PH</span>
+                </div>
+
+                <div class="id-front-footer">
+                  <span class="id-status"><i aria-hidden="true"></i> ACTIVE</span>
+                  <span class="id-flip-hint">click to flip &orarr;</span>
+                </div>
               </div>
-              <span class="id-role">WEB DEVELOPER &middot; PH</span>
+
+              <!-- BACK FACE -->
+              <div class="id-face id-face--back">
+                <div class="id-slot" aria-hidden="true"></div>
+                <div class="id-magstripe" aria-hidden="true"></div>
+
+                <div class="id-back-body">
+                  <div class="id-back-head">
+                    <span class="id-mark">RT<span class="crimson">.</span></span>
+                    <span class="id-pass-type">CONTACT</span>
+                  </div>
+
+                  <div class="id-back-rows">
+                    <div class="id-back-row">
+                      <span>Role</span>
+                      <strong>Web Developer</strong>
+                    </div>
+                    <div class="id-back-row">
+                      <span>Based</span>
+                      <strong>Philippines</strong>
+                    </div>
+                    <div class="id-back-row">
+                      <span>GitHub</span>
+                      <strong>@richardtanduyan89-afk</strong>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="id-back-copy"
+                    data-copy-email="hello@yourdomain.com"
+                  >
+                    Copy Email
+                  </button>
+
+                  <div class="id-barcode" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span><span></span>
+                  </div>
+
+                  <span class="id-flip-hint id-flip-hint--back">click to flip back &orarr;</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
