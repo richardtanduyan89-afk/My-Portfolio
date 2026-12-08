@@ -156,10 +156,10 @@ function initParallax() {
         dy += Math.max(-70, Math.min(70, targetScroll * item.scrollSpeed));
       }
 
-      item.cx = lerp(item.cx, dx, 0.085);
-      item.cy = lerp(item.cy, dy, 0.085);
+      item.cx = lerp(item.cx, dx, 0.26);
+      item.cy = lerp(item.cy, dy, 0.26);
 
-      if (Math.abs(dx - item.cx) > 0.05 || Math.abs(dy - item.cy) > 0.05) {
+      if (Math.abs(dx - item.cx) > 0.08 || Math.abs(dy - item.cy) > 0.08) {
         active = true;
       }
 
@@ -215,35 +215,53 @@ function initPinnedStoryRibbon() {
     ribbonPath.style.strokeDashoffset = `${ribbonLength}`;
   }
 
-  const update = () => {
+  // Cache layout metrics to avoid forced reflows on every scroll tick
+  let trackTop = 0;
+  let scrollable = 1;
+  let maxShift = 0;
+  let lastActiveIndex = -1;
+  let scheduled = false;
+
+  const measure = () => {
+    trackTop = track.getBoundingClientRect().top + window.scrollY;
+    scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+    maxShift = Math.max(0, rail.scrollWidth - window.innerWidth * 0.78);
+  };
+
+  const render = () => {
+    scheduled = false;
     if (window.innerWidth <= 960) return;
 
-    const rect = track.getBoundingClientRect();
-    const scrollable = track.offsetHeight - window.innerHeight;
-    if (scrollable <= 0) return;
-
-    const progress = Math.max(0, Math.min(1, -rect.top / scrollable));
+    const progress = Math.max(0, Math.min(1, (window.scrollY - trackTop) / scrollable));
 
     if (ribbonPath && ribbonLength > 0) {
-      ribbonPath.style.strokeDashoffset = `${ribbonLength * (1 - progress)}`;
+      ribbonPath.style.strokeDashoffset = `${(ribbonLength * (1 - progress)).toFixed(1)}`;
     }
 
-    const maxShift = Math.max(0, rail.scrollWidth - window.innerWidth * 0.78);
     rail.style.transform = `translate3d(${-(maxShift * progress).toFixed(1)}px, 0, 0)`;
 
     const activeIndex = Math.min(cards.length - 1, Math.floor(progress * cards.length));
-    cards.forEach((card, idx) => card.classList.toggle("is-active", idx === activeIndex));
-    dots.forEach((dot, idx) => dot.classList.toggle("is-active", idx === activeIndex));
+    if (activeIndex !== lastActiveIndex) {
+      lastActiveIndex = activeIndex;
+      cards.forEach((card, idx) => card.classList.toggle("is-active", idx === activeIndex));
+      dots.forEach((dot, idx) => dot.classList.toggle("is-active", idx === activeIndex));
+      if (currentEl) currentEl.textContent = String(activeIndex + 1).padStart(2, "0");
+    }
 
-    if (currentEl) currentEl.textContent = String(activeIndex + 1).padStart(2, "0");
     if (meterFill) meterFill.style.width = `${(progress * 100).toFixed(1)}%`;
+  };
+
+  const onScroll = () => {
+    if (!scheduled) {
+      scheduled = true;
+      requestAnimationFrame(render);
+    }
   };
 
   dots.forEach((dot) => {
     dot.addEventListener("click", () => {
       const idx = parseInt(dot.dataset.storyJump || "0", 10);
-      const trackTop = track.getBoundingClientRect().top + window.scrollY;
-      const scrollable = track.offsetHeight - window.innerHeight;
+      measure();
       const targetProgress = (idx + 0.15) / cards.length;
       window.scrollTo({
         top: trackTop + scrollable * targetProgress,
@@ -252,9 +270,18 @@ function initPinnedStoryRibbon() {
     });
   });
 
-  window.addEventListener("scroll", update, { passive: true });
-  window.addEventListener("resize", update, { passive: true });
-  update();
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener(
+    "resize",
+    () => {
+      measure();
+      onScroll();
+    },
+    { passive: true }
+  );
+
+  measure();
+  render();
 }
 
 /* 4. Interactive Physics Lanyard ID Badge */
@@ -279,22 +306,43 @@ function initPhysicsIdBadge() {
   let lastPointerX = 0;
   let lastPointerY = 0;
 
+  let rafId = null;
+
   const render = () => {
+    let settled = false;
+
     if (!dragging) {
-      vx = (vx - 0.085 * x) * 0.88;
-      vy = (vy - 0.085 * y) * 0.88;
+      vx = (vx - 0.1 * x) * 0.87;
+      vy = (vy - 0.1 * y) * 0.87;
       x += vx;
       y += vy;
 
-      const targetAngle = -x * 0.14 - vx * 0.8;
-      vAngle = (vAngle + (targetAngle - angle) * 0.12) * 0.86;
+      const targetAngle = -x * 0.14 - vx * 0.75;
+      vAngle = (vAngle + (targetAngle - angle) * 0.14) * 0.85;
       angle += vAngle;
+
+      if (
+        Math.abs(x) < 0.08 &&
+        Math.abs(y) < 0.08 &&
+        Math.abs(vx) < 0.05 &&
+        Math.abs(vy) < 0.05 &&
+        Math.abs(angle) < 0.08 &&
+        Math.abs(vAngle) < 0.05
+      ) {
+        x = 0;
+        y = 0;
+        vx = 0;
+        vy = 0;
+        angle = 0;
+        vAngle = 0;
+        settled = true;
+      }
     } else {
       const targetAngle = Math.max(-32, Math.min(32, -x * 0.16));
-      angle += (targetAngle - angle) * 0.25;
+      angle += (targetAngle - angle) * 0.32;
     }
 
-    badge.style.transform = `translate(calc(-50% + ${x.toFixed(1)}px), ${y.toFixed(1)}px) rotate(${angle.toFixed(2)}deg)`;
+    badge.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), ${y.toFixed(1)}px, 0) rotate(${angle.toFixed(2)}deg)`;
 
     const clipX = 180 + x;
     const clipY = 152 + y;
@@ -305,7 +353,15 @@ function initPhysicsIdBadge() {
       `M 180 0 Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${clipX.toFixed(1)} ${clipY.toFixed(1)}`
     );
 
-    requestAnimationFrame(render);
+    if (settled) {
+      rafId = null;
+    } else {
+      rafId = requestAnimationFrame(render);
+    }
+  };
+
+  const wake = () => {
+    if (!rafId) rafId = requestAnimationFrame(render);
   };
 
   badge.addEventListener("pointerdown", (e) => {
@@ -319,6 +375,7 @@ function initPhysicsIdBadge() {
     lastPointerY = e.clientY;
     vx = 0;
     vy = 0;
+    wake();
   });
 
   badge.addEventListener("pointermove", (e) => {
@@ -329,10 +386,12 @@ function initPhysicsIdBadge() {
     vy = (e.clientY - lastPointerY) * 0.45;
     lastPointerX = e.clientX;
     lastPointerY = e.clientY;
+    wake();
   });
 
   const endDrag = () => {
     dragging = false;
+    wake();
   };
   badge.addEventListener("pointerup", endDrag);
   badge.addEventListener("pointercancel", endDrag);
@@ -343,6 +402,7 @@ function initPhysicsIdBadge() {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             vx = 10;
+            wake();
             obs.unobserve(entry.target);
           }
         });
@@ -352,7 +412,7 @@ function initPhysicsIdBadge() {
     obs.observe(stage);
   }
 
-  requestAnimationFrame(render);
+  wake();
 }
 
 /* 5. 3D Interactive Red Door Portal */
@@ -481,23 +541,46 @@ function initVibePlayer() {
   });
 }
 
-/* Top Scroll Progress Line */
+/* Top Scroll Progress Line (GPU scaleX, Zero Reflow) */
 function initScrollProgress() {
   const bar = document.getElementById("scroll-progress");
   if (!bar) return;
 
-  const update = () => {
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
-    bar.style.width = `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`;
+  let maxScroll = 1;
+  let scheduled = false;
+
+  const measure = () => {
+    maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
   };
 
-  window.addEventListener("scroll", update, { passive: true });
-  window.addEventListener("resize", update, { passive: true });
-  update();
+  const render = () => {
+    scheduled = false;
+    const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+    bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+  };
+
+  const onScroll = () => {
+    if (!scheduled) {
+      scheduled = true;
+      requestAnimationFrame(render);
+    }
+  };
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener(
+    "resize",
+    () => {
+      measure();
+      onScroll();
+    },
+    { passive: true }
+  );
+
+  measure();
+  render();
 }
 
-/* Custom Magnetic Cursor */
+/* Custom Magnetic Cursor (GPU translate3d, Snappy, Auto-Sleep) */
 function initCustomCursor() {
   const cursor = document.getElementById("custom-cursor");
   const label = document.getElementById("cursor-label");
@@ -510,13 +593,25 @@ function initCustomCursor() {
   let cx = -100;
   let cy = -100;
   let visible = false;
+  let rafId = null;
 
   const loop = () => {
-    cx += (tx - cx) * 0.18;
-    cy += (ty - cy) * 0.18;
-    cursor.style.left = `${cx.toFixed(1)}px`;
-    cursor.style.top = `${cy.toFixed(1)}px`;
-    requestAnimationFrame(loop);
+    cx += (tx - cx) * 0.45;
+    cy += (ty - cy) * 0.45;
+    cursor.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
+
+    if (Math.abs(tx - cx) > 0.2 || Math.abs(ty - cy) > 0.2) {
+      rafId = requestAnimationFrame(loop);
+    } else {
+      cx = tx;
+      cy = ty;
+      cursor.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
+      rafId = null;
+    }
+  };
+
+  const wake = () => {
+    if (!rafId) rafId = requestAnimationFrame(loop);
   };
 
   window.addEventListener(
@@ -546,6 +641,8 @@ function initCustomCursor() {
         if (label) label.textContent = "";
         cursor.classList.remove("has-label", "is-hovering");
       }
+
+      wake();
     },
     { passive: true }
   );
@@ -554,8 +651,6 @@ function initCustomCursor() {
     visible = false;
     cursor.classList.remove("is-visible");
   });
-
-  requestAnimationFrame(loop);
 }
 
 /* Tactile Tool Chips */
