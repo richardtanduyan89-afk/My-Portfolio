@@ -518,6 +518,12 @@ body.simple-mode .custom-cursor {
   line-height: 1.04;
   letter-spacing: -0.045em;
   margin-bottom: 18px;
+  cursor: default;
+}
+
+.scramble-line {
+  display: block;
+  white-space: nowrap;
 }
 
 .hero-role-line {

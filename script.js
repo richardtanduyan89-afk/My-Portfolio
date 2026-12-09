@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initEntranceLoader();
   initSimpleMode();
   initMobileMenu();
+  initHeroScramble();
   initParallax();
   initPinnedStoryRibbon();
   initPhysicsIdBadge();
@@ -116,6 +117,61 @@ function initMobileMenu() {
   mobileMenu.querySelectorAll("a").forEach((link) => {
     link.addEventListener("click", () => setOpen(false));
   });
+}
+
+/* Hero Headline Hover Scramble (Zero Layout Shift) */
+function initHeroScramble() {
+  const title = document.getElementById("hero-scramble");
+  if (!title) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const lines = Array.from(title.querySelectorAll(".scramble-line"));
+  if (!lines.length) return;
+
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  let rafId = null;
+
+  const scrambleTo = (attr) => {
+    if (document.body.classList.contains("simple-mode")) return;
+    if (rafId) cancelAnimationFrame(rafId);
+
+    const targets = lines.map((el) => el.getAttribute(attr) || "");
+    const duration = 420;
+    const start = performance.now();
+
+    const tick = (now) => {
+      const progress = Math.min(1, (now - start) / duration);
+
+      lines.forEach((el, idx) => {
+        const target = targets[idx];
+        const revealed = Math.floor(progress * target.length);
+        let output = "";
+
+        for (let i = 0; i < target.length; i++) {
+          if (i < revealed || target[i] === " ") {
+            output += target[i];
+          } else {
+            output += chars[Math.floor(Math.random() * chars.length)];
+          }
+        }
+        el.textContent = output;
+      });
+
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        lines.forEach((el, idx) => {
+          el.textContent = targets[idx];
+        });
+        rafId = null;
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+  };
+
+  title.addEventListener("pointerenter", () => scrambleTo("data-to"));
+  title.addEventListener("pointerleave", () => scrambleTo("data-from"));
 }
 
 /* 2. Multi-Layer Parallax (Lerped, Zero-Idle-CPU) */
