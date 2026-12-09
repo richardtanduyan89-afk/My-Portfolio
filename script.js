@@ -51,7 +51,13 @@ function initEntranceLoader() {
     return out;
   };
 
+  let holdTimer = null;
+  let counterRaf = null;
+
   const runCounter = () => {
+    if (holdTimer) clearTimeout(holdTimer);
+    if (counterRaf) cancelAnimationFrame(counterRaf);
+
     document.body.classList.add("is-locked");
     loader.classList.remove("is-leaving", "is-hidden");
     if (actionsWrap) actionsWrap.classList.remove("is-ready");
@@ -64,6 +70,13 @@ function initEntranceLoader() {
     if (signatureEl) signatureEl.textContent = "Richard Tanduyan";
     if (percentEl) percentEl.textContent = "00%";
 
+    // Re-trigger entrance fadeLift cleanly on replay
+    loader.querySelectorAll(".monogram-wrap, .signature").forEach((el) => {
+      el.style.animation = "none";
+      void el.offsetWidth;
+      el.style.animation = "";
+    });
+
     if (prefersReduced) {
       if (percentEl) percentEl.textContent = "100%";
       if (monogramEl) monogramEl.textContent = monoTarget;
@@ -72,9 +85,9 @@ function initEntranceLoader() {
       return;
     }
 
-    // Hold original text for a split second before scrambling & loading
-    setTimeout(() => {
-      const duration = 1050;
+    // Let "RT." + "Richard Tanduyan" finish fading in (~0.9s) and STAY visible (~0.7s)
+    holdTimer = setTimeout(() => {
+      const duration = 1000;
       const start = performance.now();
 
       const tick = (now) => {
@@ -92,14 +105,15 @@ function initEntranceLoader() {
         }
 
         if (progress < 1) {
-          requestAnimationFrame(tick);
-        } else if (actionsWrap) {
-          actionsWrap.classList.add("is-ready");
+          counterRaf = requestAnimationFrame(tick);
+        } else {
+          counterRaf = null;
+          if (actionsWrap) actionsWrap.classList.add("is-ready");
         }
       };
 
-      requestAnimationFrame(tick);
-    }, 550);
+      counterRaf = requestAnimationFrame(tick);
+    }, 1550);
   };
 
   const dismissLoader = (enableSimple) => {
