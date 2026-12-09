@@ -34,18 +34,40 @@ function initEntranceLoader() {
 
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  const monogramEl = loader.querySelector(".monogram");
+  const signatureEl = loader.querySelector(".signature");
+  const scrambleChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+
+  const scrambleText = (target, progress) => {
+    const revealed = Math.floor(progress * target.length);
+    let out = "";
+    for (let i = 0; i < target.length; i++) {
+      if (i < revealed || target[i] === " " || target[i] === "♥") {
+        out += target[i];
+      } else {
+        out += scrambleChars[Math.floor(Math.random() * scrambleChars.length)];
+      }
+    }
+    return out;
+  };
+
   const runCounter = () => {
     document.body.classList.add("is-locked");
     loader.classList.remove("is-leaving", "is-hidden");
     if (actionsWrap) actionsWrap.classList.remove("is-ready");
 
+    const monoTarget = "HI";
+    const sigTarget = "Hi Baby ♥";
+
     if (prefersReduced) {
       if (percentEl) percentEl.textContent = "100%";
+      if (monogramEl) monogramEl.textContent = monoTarget;
+      if (signatureEl) signatureEl.textContent = sigTarget;
       if (actionsWrap) actionsWrap.classList.add("is-ready");
       return;
     }
 
-    const duration = 900;
+    const duration = 1150;
     const start = performance.now();
 
     const tick = (now) => {
@@ -54,6 +76,15 @@ function initEntranceLoader() {
       if (percentEl) {
         percentEl.textContent = `${String(Math.round(eased * 100)).padStart(2, "0")}%`;
       }
+
+      // Automatically scramble during loading and resolve cleanly into "HI" / "Hi Baby ♥"
+      if (monogramEl) {
+        monogramEl.textContent = progress < 1 ? scrambleText(monoTarget, progress) : monoTarget;
+      }
+      if (signatureEl) {
+        signatureEl.textContent = progress < 1 ? scrambleText(sigTarget, progress) : sigTarget;
+      }
+
       if (progress < 1) {
         requestAnimationFrame(tick);
       } else if (actionsWrap) {
@@ -173,10 +204,9 @@ function attachHoverScramble(container, selector) {
   container.addEventListener("pointerleave", () => scrambleTo("data-from"));
 }
 
-/* Hero & Entrance Loader Hover Scrambles */
+/* Hero Headline Hover Scramble */
 function initHeroScramble() {
   attachHoverScramble(document.getElementById("hero-scramble"), ".scramble-line");
-  attachHoverScramble(document.getElementById("loader-scramble"), ".scramble-target");
 }
 
 /* 2. Multi-Layer Parallax (Lerped, Zero-Idle-CPU) */
