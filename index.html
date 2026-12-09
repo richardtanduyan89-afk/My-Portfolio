@@ -63,8 +63,8 @@
       </a>
 
       <nav class="nav-links" aria-label="Primary">
-        <a href="#websites" class="nav-link">Work</a>
         <a href="#story" class="nav-link">Story</a>
+        <a href="#websites" class="nav-link">Work</a>
         <a href="#about" class="nav-link">About</a>
         <a href="#portal" class="nav-link">Contact</a>
       </nav>
@@ -92,8 +92,8 @@
 
     <nav class="mobile-menu" id="mobile-menu" hidden aria-label="Mobile">
       <a href="#hero" class="mobile-link">Home</a>
-      <a href="#websites" class="mobile-link">Work</a>
       <a href="#story" class="mobile-link">Story</a>
+      <a href="#websites" class="mobile-link">Work</a>
       <a href="#about" class="mobile-link">About</a>
       <a href="#portal" class="mobile-link">Contact</a>
     </nav>
@@ -181,7 +181,96 @@
     </section>
 
     <!-- =====================================================================
-         3. PROJECTS SHOWCASE (CLEAR SCREENSHOTS, ROLE & PROJECT INFO)
+         3. PINNED STORY SCENE + INTERACTIVE CRIMSON RIBBON
+         ===================================================================== -->
+    <section class="story-section" id="story" aria-label="Pinned Story">
+      <div class="story-track" id="story-track">
+        <div class="story-sticky">
+          <div class="story-top-bar">
+            <h2 class="story-heading">
+              A few <span class="crimson">moments.</span>
+            </h2>
+            <div class="story-progress-readout">
+              <span id="story-current">01</span>
+              <span class="story-line-meter"><span id="story-meter-fill"></span></span>
+              <span>04</span>
+            </div>
+          </div>
+
+          <svg
+            class="story-ribbon-svg"
+            viewBox="0 0 1440 540"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              class="story-ribbon-bg"
+              d="M -40 320 C 180 460, 380 180, 640 320 C 880 460, 1080 180, 1480 300"
+            />
+            <path
+              class="story-ribbon-progress"
+              id="story-ribbon-progress"
+              d="M -40 320 C 180 460, 380 180, 640 320 C 880 460, 1080 180, 1480 300"
+            />
+          </svg>
+
+          <div class="story-focus-stage" id="story-focus-stage">
+            <figure class="story-focus-card is-active" data-story-index="0">
+              <div class="story-focus-photo">
+                <img src="assets/story-01-waterfall.jpg" alt="Outdoors by the waterfall" loading="lazy" />
+              </div>
+              <figcaption class="story-focus-caption">
+                <span class="story-focus-num">01</span>
+                <h3>Outdoors.</h3>
+              </figcaption>
+            </figure>
+
+            <figure class="story-focus-card" data-story-index="1">
+              <div class="story-focus-photo">
+                <img src="assets/story-02-uniform.jpg" alt="Discipline in uniform" loading="lazy" />
+              </div>
+              <figcaption class="story-focus-caption">
+                <span class="story-focus-num">02</span>
+                <h3>Discipline.</h3>
+              </figcaption>
+            </figure>
+
+            <figure class="story-focus-card" data-story-index="2">
+              <div class="story-focus-photo">
+                <img src="assets/story-03-mclaren.jpg" alt="Goals next to a blue McLaren" loading="lazy" />
+              </div>
+              <figcaption class="story-focus-caption">
+                <span class="story-focus-num">03</span>
+                <h3>Goals.</h3>
+              </figcaption>
+            </figure>
+
+            <figure class="story-focus-card" data-story-index="3">
+              <div class="story-focus-photo">
+                <img src="assets/story-04-group.jpg" alt="Good company with friends" loading="lazy" />
+              </div>
+              <figcaption class="story-focus-caption">
+                <span class="story-focus-num">04</span>
+                <h3>Friends.</h3>
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="story-footer-bar">
+            <div class="story-dots" role="tablist" aria-label="Jump to photo">
+              <button type="button" class="story-dot is-active" data-story-jump="0" aria-label="01 Outdoors">01</button>
+              <button type="button" class="story-dot" data-story-jump="1" aria-label="02 Discipline">02</button>
+              <button type="button" class="story-dot" data-story-jump="2" aria-label="03 Goals">03</button>
+              <button type="button" class="story-dot" data-story-jump="3" aria-label="04 Friends">04</button>
+            </div>
+            <span class="story-scroll-hint">scroll to zoom &darr;</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. PROJECTS SHOWCASE (CLEAR SCREENSHOTS, ROLE & PROJECT INFO)
          ===================================================================== -->
     <section class="websites-section" id="websites" aria-label="Projects">
       <div class="container">
@@ -294,95 +383,6 @@
           </div>
           <span class="soon-cta">Have an idea? Let’s talk &rarr;</span>
         </a>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         4. PINNED STORY SCENE + INTERACTIVE CRIMSON RIBBON
-         ===================================================================== -->
-    <section class="story-section" id="story" aria-label="Pinned Story">
-      <div class="story-track" id="story-track">
-        <div class="story-sticky">
-          <div class="story-top-bar">
-            <h2 class="story-heading">
-              A few <span class="crimson">moments.</span>
-            </h2>
-            <div class="story-progress-readout">
-              <span id="story-current">01</span>
-              <span class="story-line-meter"><span id="story-meter-fill"></span></span>
-              <span>04</span>
-            </div>
-          </div>
-
-          <svg
-            class="story-ribbon-svg"
-            viewBox="0 0 1440 540"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path
-              class="story-ribbon-bg"
-              d="M -40 320 C 180 460, 380 180, 640 320 C 880 460, 1080 180, 1480 300"
-            />
-            <path
-              class="story-ribbon-progress"
-              id="story-ribbon-progress"
-              d="M -40 320 C 180 460, 380 180, 640 320 C 880 460, 1080 180, 1480 300"
-            />
-          </svg>
-
-          <div class="story-focus-stage" id="story-focus-stage">
-            <figure class="story-focus-card is-active" data-story-index="0">
-              <div class="story-focus-photo">
-                <img src="assets/story-01-waterfall.jpg" alt="Outdoors by the waterfall" loading="lazy" />
-              </div>
-              <figcaption class="story-focus-caption">
-                <span class="story-focus-num">01</span>
-                <h3>Outdoors.</h3>
-              </figcaption>
-            </figure>
-
-            <figure class="story-focus-card" data-story-index="1">
-              <div class="story-focus-photo">
-                <img src="assets/story-02-uniform.jpg" alt="Discipline in uniform" loading="lazy" />
-              </div>
-              <figcaption class="story-focus-caption">
-                <span class="story-focus-num">02</span>
-                <h3>Discipline.</h3>
-              </figcaption>
-            </figure>
-
-            <figure class="story-focus-card" data-story-index="2">
-              <div class="story-focus-photo">
-                <img src="assets/story-03-mclaren.jpg" alt="Goals next to a blue McLaren" loading="lazy" />
-              </div>
-              <figcaption class="story-focus-caption">
-                <span class="story-focus-num">03</span>
-                <h3>Goals.</h3>
-              </figcaption>
-            </figure>
-
-            <figure class="story-focus-card" data-story-index="3">
-              <div class="story-focus-photo">
-                <img src="assets/story-04-group.jpg" alt="Good company with friends" loading="lazy" />
-              </div>
-              <figcaption class="story-focus-caption">
-                <span class="story-focus-num">04</span>
-                <h3>Friends.</h3>
-              </figcaption>
-            </figure>
-          </div>
-
-          <div class="story-footer-bar">
-            <div class="story-dots" role="tablist" aria-label="Jump to photo">
-              <button type="button" class="story-dot is-active" data-story-jump="0" aria-label="01 Outdoors">01</button>
-              <button type="button" class="story-dot" data-story-jump="1" aria-label="02 Discipline">02</button>
-              <button type="button" class="story-dot" data-story-jump="2" aria-label="03 Goals">03</button>
-              <button type="button" class="story-dot" data-story-jump="3" aria-label="04 Friends">04</button>
-            </div>
-            <span class="story-scroll-hint">scroll to zoom &darr;</span>
-          </div>
-        </div>
       </div>
     </section>
 

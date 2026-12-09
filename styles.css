@@ -634,6 +634,7 @@ body.simple-mode .custom-cursor {
 .websites-section {
   background: var(--paper);
   padding: 108px 0 116px;
+  border-top: 1px solid var(--border);
 }
 
 .websites-header {
