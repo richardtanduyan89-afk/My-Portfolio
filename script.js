@@ -59,6 +59,11 @@ function initEntranceLoader() {
     const monoTarget = "HI";
     const sigTarget = "Hi Baby ♥";
 
+    // Always show the original "RT." & "Richard Tanduyan" clearly first
+    if (monogramEl) monogramEl.textContent = "RT";
+    if (signatureEl) signatureEl.textContent = "Richard Tanduyan";
+    if (percentEl) percentEl.textContent = "00%";
+
     if (prefersReduced) {
       if (percentEl) percentEl.textContent = "100%";
       if (monogramEl) monogramEl.textContent = monoTarget;
@@ -67,32 +72,34 @@ function initEntranceLoader() {
       return;
     }
 
-    const duration = 1150;
-    const start = performance.now();
+    // Hold original text for a split second before scrambling & loading
+    setTimeout(() => {
+      const duration = 1050;
+      const start = performance.now();
 
-    const tick = (now) => {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      if (percentEl) {
-        percentEl.textContent = `${String(Math.round(eased * 100)).padStart(2, "0")}%`;
-      }
+      const tick = (now) => {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        if (percentEl) {
+          percentEl.textContent = `${String(Math.round(eased * 100)).padStart(2, "0")}%`;
+        }
 
-      // Automatically scramble during loading and resolve cleanly into "HI" / "Hi Baby ♥"
-      if (monogramEl) {
-        monogramEl.textContent = progress < 1 ? scrambleText(monoTarget, progress) : monoTarget;
-      }
-      if (signatureEl) {
-        signatureEl.textContent = progress < 1 ? scrambleText(sigTarget, progress) : sigTarget;
-      }
+        if (monogramEl) {
+          monogramEl.textContent = progress < 1 ? scrambleText(monoTarget, progress) : monoTarget;
+        }
+        if (signatureEl) {
+          signatureEl.textContent = progress < 1 ? scrambleText(sigTarget, progress) : sigTarget;
+        }
 
-      if (progress < 1) {
-        requestAnimationFrame(tick);
-      } else if (actionsWrap) {
-        actionsWrap.classList.add("is-ready");
-      }
-    };
+        if (progress < 1) {
+          requestAnimationFrame(tick);
+        } else if (actionsWrap) {
+          actionsWrap.classList.add("is-ready");
+        }
+      };
 
-    requestAnimationFrame(tick);
+      requestAnimationFrame(tick);
+    }, 550);
   };
 
   const dismissLoader = (enableSimple) => {
