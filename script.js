@@ -119,14 +119,13 @@ function initMobileMenu() {
   });
 }
 
-/* Hero Headline Hover Scramble (Zero Layout Shift) */
-function initHeroScramble() {
-  const title = document.getElementById("hero-scramble");
-  if (!title) return;
+/* Hover Text Scramble Helper (Zero Layout Shift) */
+function attachHoverScramble(container, selector) {
+  if (!container) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  const lines = Array.from(title.querySelectorAll(".scramble-line"));
-  if (!lines.length) return;
+  const targetsEl = Array.from(container.querySelectorAll(selector));
+  if (!targetsEl.length) return;
 
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
   let rafId = null;
@@ -135,14 +134,14 @@ function initHeroScramble() {
     if (document.body.classList.contains("simple-mode")) return;
     if (rafId) cancelAnimationFrame(rafId);
 
-    const targets = lines.map((el) => el.getAttribute(attr) || "");
+    const targets = targetsEl.map((el) => el.getAttribute(attr) || "");
     const duration = 420;
     const start = performance.now();
 
     const tick = (now) => {
       const progress = Math.min(1, (now - start) / duration);
 
-      lines.forEach((el, idx) => {
+      targetsEl.forEach((el, idx) => {
         const target = targets[idx];
         const revealed = Math.floor(progress * target.length);
         let output = "";
@@ -160,7 +159,7 @@ function initHeroScramble() {
       if (progress < 1) {
         rafId = requestAnimationFrame(tick);
       } else {
-        lines.forEach((el, idx) => {
+        targetsEl.forEach((el, idx) => {
           el.textContent = targets[idx];
         });
         rafId = null;
@@ -170,8 +169,14 @@ function initHeroScramble() {
     rafId = requestAnimationFrame(tick);
   };
 
-  title.addEventListener("pointerenter", () => scrambleTo("data-to"));
-  title.addEventListener("pointerleave", () => scrambleTo("data-from"));
+  container.addEventListener("pointerenter", () => scrambleTo("data-to"));
+  container.addEventListener("pointerleave", () => scrambleTo("data-from"));
+}
+
+/* Hero & Entrance Loader Hover Scrambles */
+function initHeroScramble() {
+  attachHoverScramble(document.getElementById("hero-scramble"), ".scramble-line");
+  attachHoverScramble(document.getElementById("loader-scramble"), ".scramble-target");
 }
 
 /* 2. Multi-Layer Parallax (Lerped, Zero-Idle-CPU) */

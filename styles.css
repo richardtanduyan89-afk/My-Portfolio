@@ -211,6 +211,18 @@ img {
   gap: 14px;
 }
 
+.loader-easter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+}
+
+.loader-easter .signature {
+  white-space: nowrap;
+}
+
 .monogram-wrap {
   display: inline-flex;
   align-items: flex-end;
